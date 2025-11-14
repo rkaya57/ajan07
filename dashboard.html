@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Açık Kaynak Bilgi Raporu – C-130 Olayı</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-main: #020712;
+      --bg-panel: #050b16;
+      --accent-green: #00ffb3;
+      --accent-cyan: #57d5ff;
+      --accent-red: #ff4d6a;
+      --text-main: #e5f3ff;
+      --text-muted: #90a5bf;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #152338 0, #020712 50%, #000 100%);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 255, 179, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 179, 0.04) 1px, transparent 1px);
+      background-size: 38px 38px;
+      opacity: 0.9;
+      pointer-events: none;
+      z-index: -2;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      width: 650px;
+      height: 650px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 255, 179, 0.08);
+      box-shadow: 0 0 120px rgba(0, 255, 179, 0.25);
+      top: 55%;
+      left: 60%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: -2;
+    }
+
+    .app {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      height: 100vh;
+      backdrop-filter: blur(12px);
+      background: linear-gradient(135deg, rgba(1, 4, 10, 0.85), rgba(1, 12, 20, 0.97));
+    }
+
+    /* Üst başlık */
+    .top-bar {
+      border-bottom: 1px solid rgba(0, 255, 179, 0.2);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .top-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .report-class {
+      font-size: 11px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #b4eaff;
+    }
+
+    .report-title {
+      font-size: 14px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .report-title span {
+      color: var(--accent-red);
+    }
+
+    .top-right {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #d4ecff;
+      text-align: right;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 255, 179, 0.6);
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      background: rgba(0, 0, 0, 0.7);
+      color: #a3fff0;
+      align-self: flex-end;
+    }
+
+    .badge.red {
+      border-color: var(--accent-red);
+      color: #ffd7dd;
+      background: rgba(255, 77, 106, 0.18);
+    }
+
+    /* Ana gövde */
+    .main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: 12px;
+      padding: 10px 16px 14px;
+      height: 100%;
+    }
+
+    .left-panel,
+    .right-panel {
+      border-radius: 14px;
+      border: 1px solid rgba(0, 255, 179, 0.18);
+      background: radial-gradient(circle at top left, rgba(19, 58, 86, 0.8), rgba(1, 5, 12, 0.97));
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .left-panel::before,
+    .right-panel::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background: radial-gradient(circle at top, rgba(0, 255, 179, 0.2), transparent 60%);
+      opacity: 0.22;
+      pointer-events: none;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      position: relative;
+      z-index: 1;
+    }
+
+    .panel-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      color: #c4f1ff;
+    }
+
+    .panel-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .panel-body {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 4px;
+      font-size: 13px;
+      color: #d7e7fa;
+    }
+
+    .section-block + .section-block {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(0, 255, 179, 0.18);
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      color: #bfe5ff;
+    }
+
+    .section-text {
+      font-size: 13px;
+      color: #d5e6ff;
+      line-height: 1.55;
+      text-align: justify;
+    }
+
+    .section-list {
+      margin-top: 4px;
+      margin-left: 14px;
+      list-style: disc;
+      color: #d5e6ff;
+    }
+
+    .section-list li {
+      margin-bottom: 3px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      font-size: 12px;
+      color: #c0d6f0;
+      margin: 4px 0 6px;
+    }
+
+    .meta-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #9bb6d0;
+    }
+
+    .meta-value {
+      font-weight: 500;
+    }
+
+    /* Sağ panel içerik */
+    .thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .thumb {
+      border-radius: 10px;
+      border: 1px solid rgba(0, 255, 179, 0.35);
+      background: rgba(0, 0, 0, 0.85);
+      position: relative;
+      padding: 6px;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+      font-size: 11px;
+      color: #d0e8ff;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .thumb:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 16px rgba(0, 255, 179, 0.5);
+    }
+
+    .thumb-image {
+      position: relative;
+      width: 100%;
+      height: 80px;
+      border-radius: 7px;
+      overflow: hidden;
+      margin-bottom: 4px;
+      border: 1px solid rgba(0, 255, 179, 0.35);
+    }
+
+    .thumb-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .thumb-label {
+      position: relative;
+      z-index: 1;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .thumb-desc {
+      position: relative;
+      z-index: 1;
+      font-size: 10px;
+      color: #bedaf5;
+    }
+
+    .thumb-tag {
+      position: relative;
+      z-index: 1;
+      margin-top: 3px;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #9be9ff;
+    }
+
+    .warn-box {
+      margin-top: 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 77, 106, 0.8);
+      background: rgba(30, 5, 12, 0.96);
+      padding: 6px 8px;
+      font-size: 11px;
+      color: #ffd7df;
+    }
+
+    .warn-title {
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    /* AI uyarı bloğu */
+    .ai-block {
+      margin-top: 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 255, 179, 0.6);
+      background: radial-gradient(circle at top, rgba(12, 85, 88, 0.9), rgba(0, 4, 8, 0.98));
+      padding: 6px 8px;
+      font-size: 11px;
+      color: #d6fdff;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ai-block-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #a8f7ff;
+    }
+
+    .ai-chip-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+    }
+
+    .ai-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--accent-green);
+      box-shadow: 0 0 14px var(--accent-green);
+      animation: pulse 1.4s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+
+    .ai-block-text {
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .ai-block-text strong {
+      color: #ffffff;
+    }
+
+    .ai-actions {
+      margin-top: 4px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-ai-voice {
+      border-radius: 999px;
+      padding: 4px 9px;
+      border: 1px solid rgba(0, 255, 179, 0.7);
+      background: rgba(0, 0, 0, 0.6);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #bffdfc;
+      cursor: pointer;
+    }
+
+    .btn-ai-voice:hover {
+      background: rgba(0, 255, 179, 0.18);
+    }
+
+    .form-block {
+      margin-top: 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 255, 179, 0.4);
+      background: rgba(0, 5, 10, 0.96);
+      padding: 8px 8px;
+      font-size: 12px;
+      color: #d8f4ff;
+    }
+
+    .form-title {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      color: #bdf5ff;
+    }
+
+    .form-row {
+      margin-top: 6px;
+    }
+
+    .form-label {
+      font-size: 11px;
+      margin-bottom: 3px;
+      display: block;
+      color: #aec5df;
+    }
+
+    .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11px;
+      color: #d5e6ff;
+    }
+
+    .radio-group label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: 999px;
+      padding: 3px 7px;
+      border: 1px solid rgba(0, 255, 179, 0.3);
+      background: rgba(0, 0, 0, 0.7);
+      cursor: pointer;
+    }
+
+    .radio-group input {
+      accent-color: var(--accent-green);
+      width: 12px;
+      height: 12px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 90px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 255, 179, 0.3);
+      background: rgba(0, 0, 0, 0.85);
+      color: #e5f3ff;
+      font-size: 12px;
+      padding: 6px 8px;
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea::placeholder {
+      color: rgba(177, 209, 230, 0.8);
+    }
+
+    .btn-row {
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .btn-primary {
+      border: none;
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, var(--accent-green), var(--accent-cyan));
+      cursor: pointer;
+      color: #001821;
+      font-weight: 600;
+      box-shadow: 0 0 18px rgba(0, 255, 179, 0.7);
+    }
+
+    .btn-primary:hover { filter: brightness(1.05); }
+
+    .btn-secondary {
+      border-radius: 999px;
+      padding: 5px 9px;
+      border: 1px solid rgba(0, 255, 179, 0.4);
+      background: rgba(0, 0, 0, 0.7);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #b6f6ff;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(0, 255, 179, 0.16);
+    }
+
+    .status-text {
+      font-size: 11px;
+      color: #b3d9ff;
+    }
+
+    .status-text.ok { color: #7dffb8; }
+    .status-text.err { color: #ff7d9a; }
+
+    /* Modal (görsel büyütme) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+    }
+
+    .modal-backdrop.active { display: flex; }
+
+    .modal {
+      border-radius: 14px;
+      border: 1px solid rgba(0, 255, 179, 0.4);
+      background: radial-gradient(circle at top, rgba(16, 75, 99, 0.92), rgba(0, 0, 0, 0.98));
+      padding: 10px 12px;
+      width: min(640px, 96vw);
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      box-shadow: 0 0 30px rgba(0, 255, 179, 0.7);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .modal-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: #d3f6ff;
+    }
+
+    .modal-close {
+      border-radius: 999px;
+      border: 1px solid rgba(0, 255, 179, 0.6);
+      background: rgba(0, 0, 0, 0.7);
+      color: #aefdf2;
+      cursor: pointer;
+      padding: 2px 8px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .modal-body {
+      border-radius: 10px;
+      border: 1px solid rgba(0, 255, 179, 0.4);
+      background:
+        radial-gradient(circle at top, rgba(87, 213, 255, 0.3), transparent 60%),
+        radial-gradient(circle, #020e19 0, #000 60%);
+      flex: 1;
+      min-height: 200px;
+      padding: 8px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12px;
+      color: #d5e8ff;
+    }
+
+    .modal-body::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 255, 179, 0.18) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 255, 179, 0.18) 1px, transparent 1px);
+      background-size: 26px 26px;
+      mix-blend-mode: screen;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .modal-image {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-height: 200px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 255, 179, 0.4);
+      margin-bottom: 4px;
+    }
+
+    .modal-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .modal-caption {
+      position: relative;
+      z-index: 1;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .modal-text {
+      position: relative;
+      z-index: 1;
+      line-height: 1.5;
+    }
+
+    .modal-note {
+      position: relative;
+      z-index: 1;
+      font-size: 11px;
+      color: #b9d6f4;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.7); }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 255, 179, 0.45);
+      border-radius: 999px;
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .top-bar { flex-direction: column; align-items: flex-start; }
+      .top-right { align-items: flex-start; text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- ÜST BAR -->
+    <header class="top-bar">
+      <div class="top-left">
+        <div class="report-class">AÇIK KAYNAK BİLGİ RAPORU</div>
+        <div class="report-title">
+          KONU: <span>C-130 KARGO UÇAĞI OLAYI</span>
+        </div>
+      </div>
+      <div class="top-right">
+        <div>TARİH: 14 KASIM 2025</div>
+        <div>RAPOR NO: ÖZET-20251114-01</div>
+        <span class="badge red">ROL İÇİN TEMSİLİ - GİZLİ SENARYO</span>
+      </div>
+    </header>
+
+    <!-- ANA GÖVDE -->
+    <main class="main">
+      <!-- SOL: RAPOR METNİ -->
+      <section class="left-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Rapor İçeriği</div>
+            <div class="panel-sub">Türk Hava Kuvvetleri'ne ait C-130 kargo uçağı</div>
+          </div>
+          <span class="badge">Ajan: MUHAMMET ÇÖĞEN</span>
+        </div>
+        <div class="panel-body">
+          <!-- 1. Yönetici özeti -->
+          <div class="section-block">
+            <div class="section-title">1. Yönetici Özeti</div>
+            <p class="section-text">
+              11 Kasım 2025 tarihinde, Azerbaycan'ın Gence kentinden Türkiye'ye dönmek üzere
+              havalanan Türk Hava Kuvvetleri'ne ait C-130E Hercules tipi askeri nakliye uçağı,
+              Gürcistan hava sahasında radardan kaybolmuş ve Gürcistan-Azerbaycan sınırına yakın
+              bir bölgede düşmüştür.
+            </p>
+            <p class="section-text" style="margin-top:4px;">
+              Kaza sonucunda uçakta bulunan 20 askeri personelin tamamı şehit olmuştur.
+              Kaza anına ait görüntüler, uçağın havada parçalandığını göstermektedir. Olayla ilgili
+              çok yönlü soruşturma başlatılmış olup, ilk şüpheler uçağın yapısal bir arıza yaşadığı
+              yönündedir.
+            </p>
+          </div>
+
+          <!-- 2. Olayın detayları -->
+          <div class="section-block">
+            <div class="section-title">2. Olayın Detayları</div>
+
+            <div class="meta-grid">
+              <div>
+                <div class="meta-label">Tarih & Saat</div>
+                <div class="meta-value">
+                  11 Kasım 2025 – Kalkış: 13:20 (Gence, yerel saat)
+                </div>
+              </div>
+              <div>
+                <div class="meta-label">Konum</div>
+                <div class="meta-value">
+                  Gürcistan'ın Sighnaghi bölgesi, Azerbaycan sınırına yakın kırsal alan
+                </div>
+              </div>
+            </div>
+
+            <p class="section-text">
+              Uçağın Gence'den kalkışından yaklaşık 27 dakika sonra radar temasının kesildiği
+              bildirilmiştir. Olay noktası, dağlık ve erişimi sınırlı bir bölgeye yakın kırsal
+              alanda konumlanmaktadır.
+            </p>
+
+            <div class="section-block" style="margin-top:6px; border-top:none;">
+              <div class="section-title" style="font-size:12px;">Hava Aracı Bilgisi</div>
+              <ul class="section-list">
+                <li><strong>Tip:</strong> C-130E Hercules Askeri Nakliye Uçağı</li>
+                <li><strong>Kuyruk Numarası:</strong> 68-0160 (açık kaynaklara göre)</li>
+                <li><strong>Yaş:</strong> Yaklaşık 56 yıllık; geçmişte Suudi Arabistan envanterinde olup 2010'da TSK envanterine geçtiği bildirilmektedir.</li>
+                <li><strong>Personel:</strong> Uçakta 20 TSK mensubu (mürettebat ve teknik ekip) bulunmakta olup tamamı şehit olmuştur.</li>
+                <li><strong>Görev:</strong> Azerbaycan'daki Karabağ Zafer Günü kutlamalarına katılan Türk F-16'larına destek veren teknik bakım ve destek ekibini Türkiye'ye (Kayseri / Merzifon) geri götürmekle görevliydi.</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- 3. Kaza ve gelişmeler -->
+          <div class="section-block">
+            <div class="section-title">3. Kaza ve Gelişmeler</div>
+            <p class="section-text">
+              Gürcistan hava trafik kontrolü, uçağın ülke hava sahasına girdikten kısa süre sonra
+              radardan kaybolduğunu doğrulamıştır. Uçaktan herhangi bir acil durum sinyali veya
+              yardım çağrısı alınmamıştır.
+            </p>
+
+            <p class="section-text" style="margin-top:4px;">
+              Sosyal medyaya ve haber ajanslarına yansıyan video görüntülerinde, uçağın havada
+              bütünlüğünü kaybettiği, spiral çizerek düştüğü ve ana gövdeden ayrılan parçaların
+              (özellikle kuyruk ve kokpit bölümleri) geniş bir alana saçıldığı görülmektedir.
+            </p>
+
+            <p class="section-text" style="margin-top:4px;">
+              Kaza sonrası arama kurtarma faaliyetleri Gürcistan ve Azerbaycan makamları
+              koordinasyonunda yürütülmüştür. Enkazın çok geniş bir alana yayıldığı teyit
+              edilmiştir.
+            </p>
+          </div>
+
+          <!-- 4. Mevcut durum & soruşturma -->
+          <div class="section-block">
+            <div class="section-title">4. Mevcut Durum ve Soruşturma</div>
+            <p class="section-text">
+              Türk kaza kırım ekibi bölgeye intikal etmiş, olay yerinde incelemelere başlanmıştır.
+              Uçağın “kara kutusu” niteliğindeki Uçuş Veri Kayıt Cihazı (FDR) ve Kokpit Ses Kayıt
+              Cihazı (CVR) bulunmuş ve ayrıntılı analiz için Türkiye'ye getirilmiştir.
+            </p>
+
+            <p class="section-text" style="margin-top:6px;">
+              Açık kaynaklara göre ön değerlendirmelerde öne çıkan başlıklar:
+            </p>
+            <ul class="section-list">
+              <li>
+                <strong>Yapısal Arıza (Ana Şüphe):</strong>
+                Uçağın havada parçalanmış olması ve ilk inceleme raporlarında patlama izine rastlanmadığının
+                belirtilmesi, şüpheleri dış bir müdahale senaryosundan çok yapısal bir çöküş olasılığına
+                yöneltmektedir.
+              </li>
+              <li>
+                <strong>Orta Kanat Kutusu (Center Wing Box):</strong>
+                Eski C-130 modellerinde bilinen bir risk olan orta kanat kutusu bölgesinde metal
+                yorgunluğu ya da yapısal arıza ihtimali özellikle vurgulanmaktadır. Görüntülerde
+                kanatların gövdeden ayrıldığına dair yorumlar dikkat çekmektedir.
+              </li>
+              <li>
+                <strong>Motor Arızası:</strong>
+                Bazı açık kaynak raporlarında, motorlardan birinde duman veya alev görüldüğü iddia
+                edilmektedir. Bu durumun yapısal çöküşün sebebi mi, yoksa sonucu mu olduğu henüz
+                belirsizdir.
+              </li>
+            </ul>
+          </div>
+
+          <!-- 5. Sonuç & tedbirler -->
+          <div class="section-block">
+            <div class="section-title">5. Sonuç ve Alınan Tedbirler</div>
+            <p class="section-text">
+              Kaza sonrası Milli Savunma Bakanlığı, Türk Hava Kuvvetleri envanterindeki tüm
+              C-130 tipi uçakların uçuşlarını tedbiren durdurmuştur. Detaylı teknik incelemeler
+              tamamlandıktan sonra uçuşların geleceği yeniden değerlendirilecektir.
+            </p>
+
+            <p class="section-text" style="margin-top:4px;">
+              Kaza kırım ekibinin sahadaki çalışmaları ve kara kutu analizlerinin ardından,
+              kazanın kesin nedeni resmî makamlarca açıklanacaktır. Açık kaynak istihbaratı bu
+              aşamada yalnızca <strong>ön değerlendirme niteliğindedir</strong> ve tek başına
+              nihai hüküm için yeterli görülmemelidir.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SAĞ: GÖRSEL DELİLLER + AJAN ANALİZİ -->
+      <section class="right-panel">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Görsel Delil Arşivi</div>
+            <div class="panel-sub">Düşüş Anı & Enkaz Bölgesi</div>
+          </div>
+          <span class="badge">Gerçek Fotoğraflar</span>
+        </div>
+        <div class="panel-body">
+          <!-- Görsel kartları -->
+          <div class="thumb-grid">
+            <div class="thumb" data-modal="enkaz-genel">
+              <div class="thumb-image">
+                <img src="c130_enkaz_genel.jpg" alt="Enkaz bölgesi genel görünüm" />
+              </div>
+              <div class="thumb-label">Enkaz Bölgesi – Genel Görünüm</div>
+              <div class="thumb-desc">
+                Geniş alana yayılmış gövde ve kanat parçaları. Yapısal bütünlük kaybının sahadaki yansıması.
+              </div>
+              <div class="thumb-tag">FOTO / SAHA KAYNAKLI</div>
+            </div>
+
+            <div class="thumb" data-modal="dusus-an">
+              <div class="thumb-image">
+                <img src="c130_dusus_ani.jpg" alt="Düşüş anı video karesi" />
+              </div>
+              <div class="thumb-label">Düşüş Anı – Video Karesi</div>
+              <div class="thumb-desc">
+                Uçağın havada bütünlüğünü kaybettiği ve spiral çizerek düştüğü karelerden biri.
+              </div>
+              <div class="thumb-tag">VİDEO / AÇIK KAYNAK</div>
+            </div>
+
+            <div class="thumb" data-modal="parca-dagilim">
+              <div class="thumb-image">
+                <img src="c130_parca_dagilim.jpg" alt="Parça dağılımı şematik görünüm" />
+              </div>
+              <div class="thumb-label">Parça Dağılım Alanı</div>
+              <div class="thumb-desc">
+                Kuyruk, kokpit ve ana gövde parçalarının farklı noktalara savrulduğu bölge görünümü.
+              </div>
+              <div class="thumb-tag">FOTO / ANALİTİK BAKIŞ</div>
+            </div>
+
+            <div class="thumb" data-modal="gece-goruntu">
+              <div class="thumb-image">
+                <img src="c130_gece_ilk_mudahale.jpg" alt="Gece ilk müdahale görüntüsü" />
+              </div>
+              <div class="thumb-label">Gece Çekimi – İlk Müdahale</div>
+              <div class="thumb-desc">
+                Arama kurtarma ekiplerinin gece koşullarındaki ilk müdahale anlarından bir kare.
+              </div>
+              <div class="thumb-tag">FOTO / ARŞİV</div>
+            </div>
+          </div>
+
+          <!-- Uyarı kutusu -->
+          <div class="warn-box">
+            <div class="warn-title">İstihbari Kullanım Notu</div>
+            <p>
+              Buradaki görseller, açık kaynakta tarif edilen sahnelerin temsilidir. Gerçek fotoğraf
+              ve videolar sisteme entegre edildiğinde, her birinin kaynağı, tarihi ve doğrulanma
+              durumu ayrıca sınıflandırılmalıdır.
+            </p>
+          </div>
+
+          <!-- AI robot uyarısı -->
+          <div class="ai-block">
+            <div class="ai-block-header">
+              <span>AI_CORE v3.7 – GÖREV UYARISI</span>
+              <span class="ai-chip-icon">
+                <span class="ai-dot"></span> <span>AKTİF</span>
+              </span>
+            </div>
+            <div class="ai-block-text">
+              “<strong>Ajan Muhammet</strong>, bu dosya <strong>yüksek önemde</strong> olarak işaretlendi.
+              C-130 kaza senaryosunda, özellikle <strong>dış müdahale ihtimali</strong> ile
+              <strong>yapısal arıza olasılığını</strong> açık kaynak veriler ışığında
+              karşılaştırmanı istiyorum. Lütfen değerlendirmeni tamamlayıp
+              <strong>analiz raporunu en kısa sürede sisteme gir.</strong>”
+            </div>
+            <div class="ai-actions">
+              <button class="btn-ai-voice" id="btnReplayVoice">
+                SESİ TEKRAR DİNLE
+              </button>
+            </div>
+          </div>
+
+          <!-- Ajan formu -->
+          <div class="form-block" id="agentFormBlock">
+            <div class="form-title">Ajan Muhammet – Dış Müdahale Analizi</div>
+
+            <div class="form-row">
+              <label class="form-label">
+                1) Açık kaynak veriler ışığında, uçağın <strong>dış müdahale ile düşürüldüğü</strong> ihtimali hakkında genel değerlendirmene en yakın seçenek:
+              </label>
+              <div class="radio-group">
+                <label>
+                  <input type="radio" name="extOption" value="erken" />
+                  Kesin konuşmak için erken
+                </label>
+                <label>
+                  <input type="radio" name="extOption" value="dusuk" />
+                  Düşük ihtimal
+                </label>
+                <label>
+                  <input type="radio" name="extOption" value="orta" />
+                  Orta ihtimal
+                </label>
+                <label>
+                  <input type="radio" name="extOption" value="yuksek" />
+                  Yüksek ihtimal
+                </label>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <label class="form-label">
+                2) Kendi istihbari değerlendirmeni yaz:<br />
+                <span style="font-size:11px; color:#96b9d6;">
+                  (Hangi delilleri daha güçlü buluyorsun? Yapısal arıza ile dış müdahale senaryolarını nasıl tartıyorsun?)
+                </span>
+              </label>
+              <textarea id="agentNote" placeholder="Buraya; görüntüler, raporlar ve teknik bulgular ışığında dış müdahale ihtimaline dair kişisel analizini yaz."></textarea>
+            </div>
+
+            <div class="btn-row">
+              <div style="display:flex; gap:6px;">
+                <button class="btn-primary" id="btnSaveReport">
+                  RAPORU SİSTEME KAYDET
+                </button>
+                <button class="btn-secondary" id="btnLoadReport">
+                  SON KAYDI GÖSTER
+                </button>
+              </div>
+              <div class="status-text" id="saveStatus"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">GÖRSEL DELİL DETAYI</div>
+        <button class="modal-close" id="modalClose">KAPAT</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-image">
+          <img id="modalImage" src="" alt="Delil görüntüsü" />
+        </div>
+        <div class="modal-caption" id="modalCaption"></div>
+        <div class="modal-text" id="modalText"></div>
+        <div class="modal-note">
+          Not: Bu içerik, gerçek fotoğraf/videolar sisteme entegre edilmeden önce
+          <strong>temsili açıklama</strong> olarak kullanılmaktadır. Rol yaparken sen, burayı
+          gerçek görüntüleri izliyormuş gibi değerlendirip analizine yansıtabilirsin.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- MODAL VERİLERİ ---
+    const modalData = {
+      "enkaz-genel": {
+        title: "Enkaz Bölgesi – Genel Görünüm",
+        text: "Geniş bir alana yayılmış gövde parçaları, kuyruk ve kanat bölümlerinin ana gövdeden ayrıştığı görülüyor. Parça dağılımı, uçağın havada yapısal bütünlüğünü kaybettiğini düşündürüyor. Dış patlama izi olduğuna dair açık ve net bir görsel kanıt bulunduğu söylenemez; teknik inceleme sonuçları beklenmelidir.",
+        img: "c130_enkaz_genel.jpg"
+      },
+      "dusus-an": {
+        title: "Düşüş Anı – Video Karesi",
+        text: "Video karelerinde uçağın havada bütünlüğünü kaybedip spiral çizerek düştüğü, gövdeden ayrılan kısımların farklı vektörlerde savrulduğu gözleniyor. Bu durum, ani yapısal çöküş veya sistemsel arıza ihtimalini de güçlendiriyor; ancak dış müdahale ihtimali tamamen dışlanamaz.",
+        img: "c130_dusus_ani.jpg"
+      },
+      "parca-dagilim": {
+        title: "Parça Dağılım Alanı",
+        text: "Görüntü, kuyruk, kokpit ve ana gövde parçalarının zeminde farklı bölgelere dağıldığını gösteriyor. Bu tip dağılım, genellikle havada parçalanma senaryolarında görülür. Parça dağılım şekli, patlayıcı etkisiyle mi yoksa metal yorgunluğu / aerodinamik yüklenme ile mi oluştu sorusunu netleştirmek için detaylı mühendislik analizi gerektirir.",
+        img: "c130_parca_dagilim.jpg"
+      },
+      "gece-goruntu": {
+        title: "Gece Çekimi – İlk Müdahale",
+        text: "Gece koşullarında çekilmiş görüntülerde, enkaz alanına intikal eden arama kurtarma ve güvenlik birimlerinin çalışmaları görülüyor. Alev, duman ve parça yoğunluğu, olayın şiddeti hakkında ek ipuçları sunsa da, doğrudan neden-sonuç ilişkisi kurmak için yetersizdir.",
+        img: "c130_gece_ilk_mudahale.jpg"
+      }
+    };
+
+    const backdrop = document.getElementById("modalBackdrop");
+    const modalCaption = document.getElementById("modalCaption");
+    const modalText = document.getElementById("modalText");
+    const modalImage = document.getElementById("modalImage");
+    const modalClose = document.getElementById("modalClose");
+
+    document.querySelectorAll(".thumb").forEach(thumb => {
+      thumb.addEventListener("click", () => {
+        const key = thumb.getAttribute("data-modal");
+        const data = modalData[key];
+        if (!data) return;
+        modalCaption.textContent = data.title;
+        modalText.textContent = data.text;
+        modalImage.src = data.img;
+        modalImage.alt = data.title;
+        backdrop.classList.add("active");
+      });
+    });
+
+    modalClose.addEventListener("click", () => {
+      backdrop.classList.remove("active");
+    });
+
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) {
+        backdrop.classList.remove("active");
+      }
+    });
+
+    // --- AJAN RAPORU LOCALSTORAGE ---
+    const STORAGE_KEY = "C130_AGENT_REPORT_V1";
+
+    const radioInputs = document.querySelectorAll("input[name='extOption']");
+    const noteEl = document.getElementById("agentNote");
+    const btnSave = document.getElementById("btnSaveReport");
+    const btnLoad = document.getElementById("btnLoadReport");
+    const statusEl = document.getElementById("saveStatus");
+
+    function getSelectedRadioValue() {
+      for (const r of radioInputs) {
+        if (r.checked) return r.value;
+      }
+      return null;
+    }
+
+    function setSelectedRadioValue(val) {
+      radioInputs.forEach(r => {
+        r.checked = (r.value === val);
+      });
+    }
+
+    function saveReport() {
+      const extVal = getSelectedRadioValue();
+      const note = noteEl.value.trim();
+
+      if (!extVal && !note) {
+        statusEl.textContent = "Önce en az bir değerlendirme seçeneği veya analiz metni gir.";
+        statusEl.className = "status-text err";
+        return;
+      }
+
+      const payload = {
+        extOption: extVal || null,
+        note,
+        savedAt: new Date().toISOString()
+      };
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        statusEl.textContent = "Rapor sisteme kaydedildi (localStorage).";
+        statusEl.className = "status-text ok";
+      } catch (e) {
+        statusEl.textContent = "Kayıt sırasında bir hata oluştu.";
+        statusEl.className = "status-text err";
+      }
+    }
+
+    function loadReport(showMessage = true) {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        if (showMessage) {
+          statusEl.textContent = "Kayıtlı rapor bulunamadı.";
+          statusEl.className = "status-text err";
+        }
+        return;
+      }
+      try {
+        const data = JSON.parse(raw);
+        if (data.extOption) setSelectedRadioValue(data.extOption);
+        if (typeof data.note === "string") noteEl.value = data.note;
+        if (showMessage) {
+          statusEl.textContent = "Son kayıt yüklendi.";
+          statusEl.className = "status-text ok";
+        }
+      } catch {
+        if (showMessage) {
+          statusEl.textContent = "Kayıt okunurken hata oluştu.";
+          statusEl.className = "status-text err";
+        }
+      }
+    }
+
+    btnSave.addEventListener("click", saveReport);
+    btnLoad.addEventListener("click", () => loadReport(true));
+
+    // Sayfa açıldığında varsa kaydı otomatik yükle (sessiz)
+    loadReport(false);
+
+    // --- YAPAY ZEKA SESİ (Web Speech API) ---
+    function getTurkishVoice() {
+      const synth = window.speechSynthesis;
+      const voices = synth.getVoices();
+      if (!voices || !voices.length) return null;
+
+      // Önce tr-TR olanları dene
+      let trVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith("tr"));
+      if (trVoice) return trVoice;
+
+      // Bulamazsa varsayılan ilk sesi ver
+      return voices[0];
+    }
+
+    function speakAIIntro() {
+      if (!("speechSynthesis" in window)) return;
+
+      const synth = window.speechSynthesis;
+      synth.cancel(); // önceki konuşma varsa iptal
+
+      const text =
+        "Ajan Muhammet. C yüz otuz kargo uçağı dosyası yüksek önemde olarak işaretlendi. " +
+        "Açık kaynak görüntüleri ve raporları dikkatle incele. " +
+        "Dış müdahale ihtimali ile yapısal arıza olasılığını karşılaştır. " +
+        "Ön değerlendirmeni tamamlayıp analiz raporunu en kısa sürede sisteme kaydet.";
+
+      const utter = new SpeechSynthesisUtterance(text);
+      const voice = getTurkishVoice();
+      if (voice) utter.voice = voice;
+
+      utter.rate = 1;      // konuşma hızı
+      utter.pitch = 1;     // ton
+      utter.volume = 1;    // ses yüksekliği
+
+      synth.speak(utter);
+    }
+
+    // Bazı tarayıcılarda sesler async yükleniyor, tekrar denemek için
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        // İstersen burada da otomatik başlatabilirsin ama bir kere DOMContentLoaded içinde çalıştırıyoruz
+      };
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // Sayfa açıldığında küçük gecikmeyle konuşsun
+      setTimeout(() => {
+        speakAIIntro();
+      }, 800);
+
+      // "Sesi Tekrar Dinle" butonu
+      const btnReplay = document.getElementById("btnReplayVoice");
+      if (btnReplay) {
+        btnReplay.addEventListener("click", () => {
+          speakAIIntro();
+        });
+      }
+    });
+  </script>
+</body>
+</html>
